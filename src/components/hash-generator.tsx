@@ -776,7 +776,7 @@ function ThemeSwitcher() {
           <Bot className="mr-2" /> Hacker
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => setTheme("zen")}>
-          <Palette className="mr-2" /> Zen
+           <Palette className="mr-2" /> Zen
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => setTheme("retro")}>
           <Laptop className="mr-2" /> Retro
@@ -791,7 +791,7 @@ function ThemeSwitcher() {
 
 
 export function HashGenerator() {
-  const { setTheme } = useTheme()
+  const { setTheme } = useTheme();
 
   React.useEffect(() => {
     // Set a default theme or get from local storage
@@ -804,47 +804,70 @@ export function HashGenerator() {
   }, [setTheme]);
 
   return (
-    <Card className="w-full max-w-2xl shadow-2xl bg-card">
-      <CardHeader className="text-center">
-        <CardTitle className="text-3xl font-headline tracking-tight">
-          Hashify
-        </CardTitle>
-        <CardDescription className="text-muted-foreground">
-          A versatile cryptographic hash toolkit.
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <Tabs defaultValue="generator" className="w-full">
-          <TabsList className="grid w-full grid-cols-5">
-            <TabsTrigger value="generator" className="flex-1"><ShieldCheck className="mr-2" />Generator</TabsTrigger>
-            <TabsTrigger value="comparison" className="flex-1"><GitCompareArrows className="mr-2" />Compare</TabsTrigger>
-            <TabsTrigger value="batch" className="flex-1"><Upload className="mr-2" />Batch</TabsTrigger>
-            <TabsTrigger value="history" className="flex-1"><History className="mr-2" />History</TabsTrigger>
-            <TabsTrigger value="visualizer" className="flex-1"><Paintbrush className="mr-2" />Visualize</TabsTrigger>
-          </TabsList>
-          <TabsContent value="generator" className="pt-6">
-            <HashGeneratorTool />
-          </TabsContent>
-          <TabsContent value="comparison" className="pt-6">
-            <HashComparisonTool />
-          </TabsContent>
-           <TabsContent value="batch" className="pt-6">
-            <BatchHashingTool />
-          </TabsContent>
-           <TabsContent value="history" className="pt-6">
-            <HashHistoryTool />
-          </TabsContent>
-           <TabsContent value="visualizer" className="pt-6">
-            <HashVisualizerTool />
-          </TabsContent>
-        </Tabs>
-      </CardContent>
-       <CardFooter className="flex justify-between items-center text-xs text-muted-foreground">
-        <div>
-          &copy; 2025 - Powered by <a href="https://cit.org.in" target="_blank" rel="noopener noreferrer" className="underline">CIT India</a>
+    <div className="flex flex-col min-h-screen">
+      <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+        <div className="container flex h-14 items-center">
+          <div className="mr-4 hidden md:flex">
+            <a href="/" className="mr-6 flex items-center space-x-2">
+              <ShieldCheck className="h-6 w-6 text-primary" />
+              <span className="hidden font-bold sm:inline-block">
+                Hashify
+              </span>
+            </a>
+          </div>
+          <div className="flex flex-1 items-center justify-between space-x-2 md:justify-end">
+            <ThemeSwitcher />
+          </div>
         </div>
-        <ThemeSwitcher />
-      </CardFooter>
-    </Card>
+      </header>
+
+      <main className="flex-1">
+        <div className="container py-8">
+          <div className="mx-auto max-w-4xl">
+            <div className="text-center mb-12">
+              <h1 className="text-4xl font-headline tracking-tighter font-bold lg:text-5xl">
+                Hashify
+              </h1>
+              <p className="text-muted-foreground mt-2">
+                A versatile cryptographic hash toolkit.
+              </p>
+            </div>
+            
+            <Tabs defaultValue="generator" className="w-full">
+              <TabsList className="grid w-full grid-cols-5">
+                <TabsTrigger value="generator" className="flex-1"><ShieldCheck className="mr-2" />Generator</TabsTrigger>
+                <TabsTrigger value="comparison" className="flex-1"><GitCompareArrows className="mr-2" />Compare</TabsTrigger>
+                <TabsTrigger value="batch" className="flex-1"><Upload className="mr-2" />Batch</TabsTrigger>
+                <TabsTrigger value="history" className="flex-1"><History className="mr-2" />History</TabsTrigger>
+                <TabsTrigger value="visualizer" className="flex-1"><Paintbrush className="mr-2" />Visualize</TabsTrigger>
+              </TabsList>
+              <TabsContent value="generator" className="pt-6">
+                <HashGeneratorTool />
+              </TabsContent>
+              <TabsContent value="comparison" className="pt-6">
+                <HashComparisonTool />
+              </TabsContent>
+              <TabsContent value="batch" className="pt-6">
+                <BatchHashingTool />
+              </TabsContent>
+              <TabsContent value="history" className="pt-6">
+                <HashHistoryTool />
+              </TabsContent>
+              <TabsContent value="visualizer" className="pt-6">
+                <HashVisualizerTool />
+              </TabsContent>
+            </Tabs>
+          </div>
+        </div>
+      </main>
+
+      <footer className="py-6 md:px-8 md:py-0 border-t">
+        <div className="container flex flex-col items-center justify-between gap-4 md:h-24 md:flex-row">
+           <p className="text-xs text-center text-muted-foreground md:text-left">
+            &copy; 2025 - Powered by <a href="https://cit.org.in" target="_blank" rel="noopener noreferrer" className="font-medium underline underline-offset-4">CIT India</a>
+          </p>
+        </div>
+      </footer>
+    </div>
   );
 }

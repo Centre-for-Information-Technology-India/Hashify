@@ -757,7 +757,7 @@ function ThemeSwitcher() {
   const { setTheme } = useTheme()
 
   return (
-     <DropdownMenu>
+    <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="outline" size="icon">
           <Sun className="h-[1.2rem] w-[1.2rem] rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
@@ -775,10 +775,10 @@ function ThemeSwitcher() {
         <DropdownMenuItem onClick={() => setTheme("hacker")}>
           <Bot className="mr-2" /> Hacker
         </DropdownMenuItem>
-         <DropdownMenuItem onClick={() => setTheme("zen")}>
+        <DropdownMenuItem onClick={() => setTheme("zen")}>
           <Palette className="mr-2" /> Zen
         </DropdownMenuItem>
-         <DropdownMenuItem onClick={() => setTheme("retro")}>
+        <DropdownMenuItem onClick={() => setTheme("retro")}>
           <Laptop className="mr-2" /> Retro
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => setTheme("system")}>
@@ -839,7 +839,10 @@ export function HashGenerator() {
           </TabsContent>
         </Tabs>
       </CardContent>
-       <CardFooter className="flex justify-end">
+       <CardFooter className="flex justify-between items-center text-xs text-muted-foreground">
+        <div>
+          &copy; 2025 - Powered by <a href="https://cit.org.in" target="_blank" rel="noopener noreferrer" className="underline">CIT India</a>
+        </div>
         <ThemeSwitcher />
       </CardFooter>
     </Card>

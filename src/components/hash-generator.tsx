@@ -249,47 +249,49 @@ function HashGeneratorTool() {
 
 
   return (
-    <>
-      <div className="space-y-6">
-        <div className="space-y-2">
-          <Label htmlFor="text-input" className="font-medium">Input Text</Label>
-          <Textarea
-            id="text-input"
-            placeholder="Type or paste your text here..."
-            value={inputText}
-            onChange={(e) => setInputText(e.target.value)}
-            className="min-h-[150px] text-base focus:ring-accent"
-            aria-label="Text to hash"
-          />
-        </div>
-        
-        <div className="space-y-4 rounded-lg border p-4">
+    <div className="space-y-6">
+      <div className="space-y-2">
+        <Label htmlFor="text-input" className="font-semibold flex items-center gap-2">
+          <ShieldCheck className="h-4 w-4" />
+          Input Text
+        </Label>
+        <Textarea
+          id="text-input"
+          placeholder="Type or paste your text here..."
+          value={inputText}
+          onChange={(e) => setInputText(e.target.value)}
+          className="min-h-[120px] sm:min-h-[150px] text-base focus:ring-accent resize-none"
+          aria-label="Text to hash"
+        />
+      </div>
+      
+      <div className="space-y-4 rounded-lg border border-border p-4 bg-secondary/30">
             <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-2">
                     <ShieldQuestion size={20} className="text-accent" />
-                    <Label htmlFor="salt-switch" className="font-medium">Salt / Pepper</Label>
+                    <Label htmlFor="salt-switch" className="font-semibold">Salt / Pepper</Label>
                 </div>
                 <Switch id="salt-switch" checked={useSalt} onCheckedChange={setUseSalt} />
             </div>
             {useSalt && (
                 <div className="space-y-4 pt-4 border-t border-dashed">
                      <div className="relative">
-                        <Label htmlFor="salt-input">Value</Label>
-                        <Input id="salt-input" placeholder="Enter custom salt/pepper or generate one" value={salt} onChange={(e) => setSalt(e.target.value)} className="pr-10" />
-                        <Button variant="ghost" size="icon" className="absolute right-1 top-6 h-8 w-8" onClick={generateRandomSalt}><Dices size={18}/></Button>
+                        <Label htmlFor="salt-input" className="font-medium">Custom Value</Label>
+                        <Input id="salt-input" placeholder="Enter custom salt/pepper or generate one" value={salt} onChange={(e) => setSalt(e.target.value)} className="pr-10 mt-2" />
+                        <Button variant="ghost" size="icon" className="absolute right-1 bottom-1 h-8 w-8" onClick={generateRandomSalt} title="Generate random salt"><Dices size={18}/></Button>
                     </div>
                     <div>
-                        <Label>Position</Label>
+                        <Label className="font-medium block mb-3">Position</Label>
                          <RadioGroup
                             value={saltPosition}
                             onValueChange={(value) => setSaltPosition(value as 'prefix' | 'postfix')}
-                            className="grid grid-cols-2 gap-4 pt-2"
+                            className="grid grid-cols-1 sm:grid-cols-2 gap-3"
                         >
-                             <Label className="flex items-center space-x-2 p-3 rounded-md border-2 border-transparent bg-secondary/50 cursor-pointer hover:border-primary/50 transition-all text-sm">
+                             <Label className="flex items-center space-x-3 p-3 rounded-md border-2 border-transparent bg-secondary cursor-pointer hover:border-primary/50 transition-all text-sm">
                                 <RadioGroupItem value="prefix" id="prefix" />
                                 <span>Prefix (salt + text)</span>
                              </Label>
-                             <Label className="flex items-center space-x-2 p-3 rounded-md border-2 border-transparent bg-secondary/50 cursor-pointer hover:border-primary/50 transition-all text-sm">
+                             <Label className="flex items-center space-x-3 p-3 rounded-md border-2 border-transparent bg-secondary cursor-pointer hover:border-primary/50 transition-all text-sm">
                                 <RadioGroupItem value="postfix" id="postfix" />
                                 <span>Postfix (text + salt)</span>
                              </Label>
@@ -300,20 +302,23 @@ function HashGeneratorTool() {
         </div>
 
         <div className="space-y-3">
-          <Label className="font-medium">Algorithm</Label>
+          <Label className="font-semibold flex items-center gap-2">
+            <Dices className="h-4 w-4" />
+            Select Algorithm
+          </Label>
           <RadioGroup
             value={selectedAlgorithm}
             onValueChange={setSelectedAlgorithm}
-            className="grid grid-cols-1 sm:grid-cols-3 gap-4"
+            className="grid grid-cols-1 sm:grid-cols-3 gap-3"
           >
             {algorithms.map((algo) => (
               <Label
                 key={algo.id}
                 htmlFor={algo.id}
                 className={cn(
-                  "flex items-center space-x-3 p-4 rounded-md border-2 border-transparent bg-secondary cursor-pointer hover:border-primary/50 transition-all",
+                  "flex items-center space-x-3 p-4 rounded-lg border-2 border-transparent bg-secondary/50 cursor-pointer hover:border-primary/50 transition-all",
                   selectedAlgorithm === algo.id &&
-                    "border-primary ring-2 ring-primary/50"
+                    "border-primary ring-2 ring-primary/30 bg-secondary"
                 )}
               >
                 <RadioGroupItem value={algo.id} id={algo.id} className="border-muted-foreground" />
@@ -323,69 +328,74 @@ function HashGeneratorTool() {
             ))}
           </RadioGroup>
         </div>
-      </div>
-       <div className="w-full space-y-2 mt-6">
-        <Label htmlFor="hash-output" className="font-medium">Generated Hash</Label>
-        <div className="relative">
-          <Input
-            id="hash-output"
-            readOnly
-            value={isPending ? "Generating..." : hashedOutput}
-            placeholder="Your hash will appear here"
-            className="pr-24 h-12 text-base font-code bg-input/80 text-foreground truncate"
-            aria-label="Generated hash"
-            aria-live="polite"
-          />
-          <div className="absolute right-1 top-1/2 -translate-y-1/2 flex items-center">
-             <Button
-                variant="ghost"
-                size="icon"
-                onClick={handleCopy}
-                disabled={!hashedOutput || isPending || hashedOutput.startsWith("Error")}
-                className="h-10 w-10 text-accent hover:text-accent-foreground"
-                aria-label="Copy hash"
-              >
-                <Copy
-                  className={cn(
-                    "transition-transform duration-300",
-                    isCopied && "scale-125 rotate-12 text-primary"
-                  )}
-                />
-              </Button>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
+
+        <div className="w-full space-y-2">
+          <Label htmlFor="hash-output" className="font-semibold flex items-center gap-2">
+            <ShieldCheck className="h-4 w-4" />
+            Generated Hash
+          </Label>
+          <div className="relative">
+            <Input
+              id="hash-output"
+              readOnly
+              value={isPending ? "Generating..." : hashedOutput}
+              placeholder="Your hash will appear here"
+              className="pr-24 h-12 text-sm font-mono bg-secondary/50 text-foreground truncate border-border hover:border-border focus:border-border"
+              aria-label="Generated hash"
+              aria-live="polite"
+            />
+            <div className="absolute right-1 top-1/2 -translate-y-1/2 flex items-center gap-1">
+               <Button
                   variant="ghost"
                   size="icon"
+                  onClick={handleCopy}
                   disabled={!hashedOutput || isPending || hashedOutput.startsWith("Error")}
                   className="h-10 w-10 text-accent hover:text-accent-foreground"
-                  aria-label="Download hash"
+                  aria-label="Copy hash"
+                  title="Copy hash to clipboard"
                 >
-                  <Download />
+                  <Copy
+                    className={cn(
+                      "transition-transform duration-300 h-4 w-4",
+                      isCopied && "scale-125 rotate-12 text-green-500"
+                    )}
+                  />
                 </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent>
-                <DropdownMenuItem onSelect={() => handleDownload("txt")}><FileText className="mr-2" />TXT</DropdownMenuItem>
-                <DropdownMenuItem onSelect={() => handleDownload("json")}><FileJson className="mr-2" />JSON</DropdownMenuItem>
-                <DropdownMenuItem onSelect={() => handleDownload("qr")}><QrCode className="mr-2" />QR Code</DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    disabled={!hashedOutput || isPending || hashedOutput.startsWith("Error")}
+                    className="h-10 w-10 text-accent hover:text-accent-foreground"
+                    aria-label="Download hash"
+                    title="Download hash"
+                  >
+                    <Download className="h-4 w-4" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem onSelect={() => handleDownload("txt")} className="cursor-pointer"><FileText className="mr-2 h-4 w-4" />TXT</DropdownMenuItem>
+                  <DropdownMenuItem onSelect={() => handleDownload("json")} className="cursor-pointer"><FileJson className="mr-2 h-4 w-4" />JSON</DropdownMenuItem>
+                  <DropdownMenuItem onSelect={() => handleDownload("qr")} className="cursor-pointer"><QrCode className="mr-2 h-4 w-4" />QR Code</DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
           </div>
         </div>
-      </div>
+
+        <Alert className="border-primary/20 bg-primary/5">
+          <Lightbulb className="h-4 w-4 text-primary" />
+          <AlertTitle className="font-semibold">What are Salt and Pepper?</AlertTitle>
+          <AlertDescription className="text-sm space-y-2 mt-2">
+            <p><strong>Salt:</strong> A unique, random string added to each input before hashing. It ensures that even identical inputs result in different hashes, protecting against pre-computed hash tables (rainbow tables).</p>
+            <p><strong>Pepper:</strong> A secret, static string added before hashing, typically stored securely and separately from your data. It adds an extra layer of security, making it much harder for attackers to crack hashes even if they compromise your database.</p>
+          </AlertDescription>
+        </Alert>
       <div style={{ display: 'none' }}>
         <QRCode id="qr-code-canvas" value={hashedOutput} size={256} level={"H"} />
       </div>
-
-       <Alert className="mt-6">
-        <Lightbulb className="h-4 w-4" />
-        <AlertTitle>What are Salt and Pepper?</AlertTitle>
-        <AlertDescription className="text-sm">
-          <p className="mt-2"><strong>Salt:</strong> A unique, random string added to each input before hashing. It ensures that even identical inputs result in different hashes, protecting against pre-computed hash tables (rainbow tables).</p>
-          <p className="mt-2"><strong>Pepper:</strong> A secret, static string added before hashing, typically stored securely and separately from your data. It adds an extra layer of security, making it much harder for attackers to crack hashes even if they compromise your database.</p>
-        </AlertDescription>
-      </Alert>
-    </>
+    </div>
   );
 }
 
@@ -415,19 +425,22 @@ function HashComparisonTool() {
     return (
         <div className="space-y-6">
             <div className="space-y-3">
-              <Label className="font-medium">Algorithm</Label>
+              <Label className="font-semibold flex items-center gap-2">
+                <Dices className="h-4 w-4" />
+                Select Algorithm
+              </Label>
               <RadioGroup
                 value={selectedAlgorithm}
                 onValueChange={setSelectedAlgorithm}
-                className="grid grid-cols-1 sm:grid-cols-3 gap-4"
+                className="grid grid-cols-1 sm:grid-cols-3 gap-3"
               >
                 {algorithms.map((algo) => (
                   <Label
                     key={algo.id}
                     htmlFor={`compare-${algo.id}`}
                     className={cn(
-                      "flex items-center space-x-3 p-4 rounded-md border-2 border-transparent bg-secondary cursor-pointer hover:border-primary/50 transition-all",
-                      selectedAlgorithm === algo.id && "border-primary ring-2 ring-primary/50"
+                      "flex items-center space-x-3 p-4 rounded-lg border-2 border-transparent bg-secondary/50 cursor-pointer hover:border-primary/50 transition-all",
+                      selectedAlgorithm === algo.id && "border-primary ring-2 ring-primary/30 bg-secondary"
                     )}
                   >
                     <RadioGroupItem value={algo.id} id={`compare-${algo.id}`} className="border-muted-foreground" />
@@ -437,32 +450,48 @@ function HashComparisonTool() {
                 ))}
               </RadioGroup>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                    <Label htmlFor="text-input-1">Input Text 1</Label>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="space-y-3">
+                    <Label htmlFor="text-input-1" className="font-semibold flex items-center gap-2">
+                      <ShieldHalf className="h-4 w-4" />
+                      Input Text 1
+                    </Label>
                     <Textarea
                         id="text-input-1"
                         placeholder="Paste first text here"
                         value={inputText1}
                         onChange={(e) => setInputText1(e.target.value)}
-                        className="min-h-[100px]"
+                        className="min-h-[100px] resize-none"
                     />
-                    <Input readOnly value={isPending && inputText1 ? "Generating..." : hash1} placeholder="Hash of text 1" className="font-code"/>
+                    <Input 
+                      readOnly 
+                      value={isPending && inputText1 ? "Generating..." : hash1} 
+                      placeholder="Hash will appear here" 
+                      className="font-mono text-sm bg-secondary/50"
+                    />
                 </div>
-                <div className="space-y-2">
-                    <Label htmlFor="text-input-2">Input Text 2</Label>
+                <div className="space-y-3">
+                    <Label htmlFor="text-input-2" className="font-semibold flex items-center gap-2">
+                      <ShieldCheck className="h-4 w-4" />
+                      Input Text 2
+                    </Label>
                     <Textarea
                         id="text-input-2"
                         placeholder="Paste second text here"
                         value={inputText2}
                         onChange={(e) => setInputText2(e.target.value)}
-                        className="min-h-[100px]"
+                        className="min-h-[100px] resize-none"
                     />
-                    <Input readOnly value={isPending && inputText2 ? "Generating..." : hash2} placeholder="Hash of text 2" className="font-code" />
+                    <Input 
+                      readOnly 
+                      value={isPending && inputText2 ? "Generating..." : hash2} 
+                      placeholder="Hash will appear here" 
+                      className="font-mono text-sm bg-secondary/50" 
+                    />
                 </div>
             </div>
             {areHashesMatching !== null && (
-                <div className={cn("p-4 rounded-md text-center font-bold", areHashesMatching ? "bg-green-800/60 text-green-200" : "bg-red-800/60 text-red-300")}>
+                <div className={cn("p-4 rounded-lg text-center font-semibold text-lg", areHashesMatching ? "bg-green-500/15 text-green-700 dark:text-green-400 border border-green-500/30" : "bg-red-500/15 text-red-700 dark:text-red-400 border border-red-500/30")}>
                     {areHashesMatching ? '✅ Hashes Match' : '❌ Hashes Do Not Match'}
                 </div>
             )}
@@ -542,11 +571,14 @@ function BatchHashingTool() {
     return (
         <div className="space-y-6">
              <div className="space-y-3">
-                <Label className="font-medium">Algorithm</Label>
-                <RadioGroup value={selectedAlgorithm} onValueChange={setSelectedAlgorithm} className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <Label className="font-semibold flex items-center gap-2">
+                  <Dices className="h-4 w-4" />
+                  Select Algorithm
+                </Label>
+                <RadioGroup value={selectedAlgorithm} onValueChange={setSelectedAlgorithm} className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     {algorithms.map((algo) => (
                         <Label key={`batch-${algo.id}`} htmlFor={`batch-${algo.id}`}
-                            className={cn("flex items-center space-x-3 p-4 rounded-md border-2 border-transparent bg-secondary cursor-pointer hover:border-primary/50 transition-all", selectedAlgorithm === algo.id && "border-primary ring-2 ring-primary/50")}>
+                            className={cn("flex items-center space-x-3 p-4 rounded-lg border-2 border-transparent bg-secondary/50 cursor-pointer hover:border-primary/50 transition-all", selectedAlgorithm === algo.id && "border-primary ring-2 ring-primary/30 bg-secondary")}>
                             <RadioGroupItem value={algo.id} id={`batch-${algo.id}`} className="border-muted-foreground" />
                             {algo.icon}
                             <span className="font-semibold text-foreground">{algo.label}</span>
@@ -556,32 +588,39 @@ function BatchHashingTool() {
             </div>
             
             <input type="file" ref={fileInputRef} onChange={handleFileChange} accept=".txt,.csv" className="hidden" />
-            <Button onClick={() => fileInputRef.current?.click()} className="w-full" disabled={isPending}>
-                <Upload className="mr-2" /> {isPending ? 'Processing...' : 'Upload .txt or .csv File'}
+            <Button onClick={() => fileInputRef.current?.click()} className="w-full" disabled={isPending} size="lg">
+                <Upload className="mr-2 h-4 w-4" /> {isPending ? 'Processing...' : 'Upload .txt or .csv File'}
             </Button>
             
             {results.length > 0 && (
                 <div className="space-y-4">
-                    <div className="flex justify-between items-center">
-                        <h3 className="font-semibold">Results ({results.length})</h3>
-                        <div>
-                             <Button variant="outline" size="sm" onClick={() => handleDownload('csv')} className="mr-2"><FileDown className="mr-2 h-4 w-4" /> CSV</Button>
-                             <Button variant="outline" size="sm" onClick={() => handleDownload('json')}><FileDown className="mr-2 h-4 w-4" /> JSON</Button>
+                    <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                        <h3 className="font-semibold text-lg flex items-center gap-2">
+                          <FileDown className="h-5 w-5" />
+                          Results ({results.length})
+                        </h3>
+                        <div className="flex gap-2 w-full sm:w-auto">
+                             <Button variant="outline" size="sm" onClick={() => handleDownload('csv')} className="flex-1 sm:flex-initial gap-2">
+                               <FileDown className="h-4 w-4" /> CSV
+                             </Button>
+                             <Button variant="outline" size="sm" onClick={() => handleDownload('json')} className="flex-1 sm:flex-initial gap-2">
+                               <FileJson className="h-4 w-4" /> JSON
+                             </Button>
                         </div>
                     </div>
-                     <Card className="max-h-[300px] overflow-y-auto">
+                     <Card className="max-h-[400px] overflow-y-auto border-border">
                         <CardContent className="p-0">
                            <div className="w-full text-sm">
-                                <div className="grid grid-cols-[40px_1fr_2fr] gap-4 p-2 font-bold bg-secondary/50 sticky top-0">
-                                    <div>#</div>
-                                    <div>Input</div>
-                                    <div>Hash</div>
+                                <div className="grid grid-cols-[40px_1fr_2fr] gap-4 p-3 font-semibold bg-secondary/50 sticky top-0 border-b border-border">
+                                    <div className="text-muted-foreground">#</div>
+                                    <div className="text-muted-foreground">Input</div>
+                                    <div className="text-muted-foreground">Hash</div>
                                 </div>
                                 {results.map(res => (
-                                    <div key={res.line} className="grid grid-cols-[40px_1fr_2fr] gap-4 p-2 border-b last:border-b-0 font-code text-xs">
-                                        <div className="truncate">{res.line}</div>
-                                        <div className="truncate">{res.input}</div>
-                                        <div className="truncate">{res.hash}</div>
+                                    <div key={res.line} className="grid grid-cols-[40px_1fr_2fr] gap-4 p-3 border-b border-border last:border-b-0 font-mono text-xs">
+                                        <div className="truncate text-muted-foreground">{res.line}</div>
+                                        <div className="truncate text-foreground/80">{res.input}</div>
+                                        <div className="truncate text-foreground/80 break-all">{res.hash}</div>
                                     </div>
                                 ))}
                            </div>
@@ -641,41 +680,50 @@ function HashHistoryTool() {
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-center">
-        <h3 className="font-semibold text-lg">Hashing History</h3>
-        <div className="flex gap-2">
-            <Button variant="outline" size="sm" onClick={exportHistory} disabled={history.length === 0}><Download className="mr-2 h-4 w-4" /> Export JSON</Button>
-            <Button variant="destructive" size="sm" onClick={clearHistory} disabled={history.length === 0}><Trash2 className="mr-2 h-4 w-4" /> Clear</Button>
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <h3 className="font-semibold text-lg flex items-center gap-2">
+          <History className="h-5 w-5" />
+          Hashing History
+        </h3>
+        <div className="flex gap-2 w-full sm:w-auto">
+            <Button variant="outline" size="sm" onClick={exportHistory} disabled={history.length === 0} className="flex-1 sm:flex-initial gap-2">
+              <Download className="h-4 w-4" /> Export
+            </Button>
+            <Button variant="destructive" size="sm" onClick={clearHistory} disabled={history.length === 0} className="flex-1 sm:flex-initial gap-2">
+              <Trash2 className="h-4 w-4" /> Clear
+            </Button>
         </div>
       </div>
-      <Card className="max-h-[400px] overflow-y-auto">
+      <Card className="max-h-[500px] overflow-y-auto border-border">
         <CardContent className="p-0">
           {history.length > 0 ? (
-            <Table>
-              <TableHeader className="sticky top-0 bg-secondary/80 backdrop-blur-sm">
-                <TableRow>
-                  <TableHead>Timestamp</TableHead>
-                  <TableHead>Algorithm</TableHead>
-                  <TableHead>Input</TableHead>
-                  <TableHead>Hash</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {history.map((item) => (
-                  <TableRow key={item.id}>
-                    <TableCell className="text-xs text-muted-foreground">{item.timestamp}</TableCell>
-                    <TableCell className="font-semibold">{item.algorithm.toUpperCase()}</TableCell>
-                    <TableCell className="font-code text-xs max-w-xs truncate">{item.input}</TableCell>
-                    <TableCell className="font-code text-xs max-w-xs truncate">{item.hash}</TableCell>
+            <div className="overflow-x-auto">
+              <Table>
+                <TableHeader className="sticky top-0 bg-secondary/80 backdrop-blur-sm">
+                  <TableRow className="border-b border-border">
+                    <TableHead className="text-muted-foreground">Timestamp</TableHead>
+                    <TableHead className="text-muted-foreground">Algorithm</TableHead>
+                    <TableHead className="text-muted-foreground">Input</TableHead>
+                    <TableHead className="text-muted-foreground">Hash</TableHead>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+                </TableHeader>
+                <TableBody>
+                  {history.map((item) => (
+                    <TableRow key={item.id} className="border-b border-border last:border-b-0">
+                      <TableCell className="text-xs text-muted-foreground whitespace-nowrap">{item.timestamp}</TableCell>
+                      <TableCell className="font-semibold text-sm">{item.algorithm.toUpperCase()}</TableCell>
+                      <TableCell className="font-mono text-xs max-w-xs truncate text-foreground/80">{item.input}</TableCell>
+                      <TableCell className="font-mono text-xs max-w-xs truncate text-foreground/80">{item.hash}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
           ) : (
-             <div className="p-8 text-center text-muted-foreground">
-                <History className="mx-auto h-12 w-12" />
-                <p className="mt-4">No hash history yet.</p>
-                <p>Generate some hashes in the "Generator" tab to see them here.</p>
+             <div className="p-12 text-center text-muted-foreground">
+                <History className="mx-auto h-12 w-12 opacity-50" />
+                <p className="mt-4 font-semibold">No hash history yet.</p>
+                <p className="text-sm mt-2">Generate some hashes in the "Generator" tab to see them here.</p>
             </div>
           )}
         </CardContent>
@@ -710,43 +758,47 @@ function HashVisualizerTool() {
   return (
     <div className="space-y-6">
       <div className="space-y-2">
-        <Label htmlFor="hash-visualizer-input">Hash to Visualize</Label>
+        <Label htmlFor="hash-visualizer-input" className="font-semibold flex items-center gap-2">
+          <Paintbrush className="h-4 w-4" />
+          Hash to Visualize
+        </Label>
         <Input 
           id="hash-visualizer-input"
           placeholder="Paste a hash here to visualize it"
           value={hash}
           onChange={(e) => setHash(e.target.value)}
-          className="font-code"
+          className="font-mono text-sm"
         />
       </div>
 
-      {hash ? (
-        <div className="flex justify-center items-center">
-            <div className="p-4 bg-secondary rounded-lg">
-                <div className="grid grid-cols-8 gap-1 w-64 h-64 border-2 border-border rounded-md overflow-hidden shadow-inner">
+      {hash.length >= 16 ? (
+        <div className="flex justify-center items-center py-8">
+            <div className="p-6 bg-secondary/30 rounded-lg border border-border">
+                <div className="grid grid-cols-8 gap-2 w-80 h-80 border-2 border-border rounded-lg overflow-hidden shadow-lg bg-background">
                     {grid.map((color, index) => (
                         <div
                             key={index}
-                            className="w-full h-full"
+                            className="w-full h-full rounded-sm transition-transform hover:scale-110 shadow-sm"
                             style={{ backgroundColor: color }}
+                            title={`Pixel ${index + 1}: ${color}`}
                         />
                     ))}
                 </div>
             </div>
         </div>
       ) : (
-        <div className="p-8 text-center text-muted-foreground border-2 border-dashed rounded-lg">
-            <Palette className="mx-auto h-12 w-12" />
-            <p className="mt-4">No hash to visualize.</p>
-            <p>Paste a hash in the input field above to see its visual representation.</p>
+        <div className="p-12 text-center text-muted-foreground border-2 border-dashed rounded-lg bg-secondary/10">
+            <Palette className="mx-auto h-12 w-12 opacity-50" />
+            <p className="mt-4 font-semibold">No hash to visualize.</p>
+            <p className="text-sm mt-2">Paste a hash (at least 16 characters) in the input field above to see its visual representation.</p>
         </div>
       )}
 
-      <Alert>
-        <Paintbrush className="h-4 w-4" />
-        <AlertTitle>How does this work?</AlertTitle>
-        <AlertDescription>
-          The visualizer converts parts of the hash string into HSL (Hue, Saturation, Lightness) color values to create a unique piece of pixel art. This provides a quick, visual way to "see" if two hashes are different.
+      <Alert className="border-primary/20 bg-primary/5">
+        <Paintbrush className="h-4 w-4 text-primary" />
+        <AlertTitle className="font-semibold">How does this work?</AlertTitle>
+        <AlertDescription className="text-sm mt-2">
+          The visualizer converts parts of the hash string into HSL (Hue, Saturation, Lightness) color values to create a unique piece of pixel art. This provides a quick, visual way to "see" if two hashes are different. Each hash produces a unique visual fingerprint!
         </AlertDescription>
       </Alert>
     </div>
@@ -804,68 +856,162 @@ export function HashGenerator() {
   }, [setTheme]);
 
   return (
-    <div className="flex flex-col min-h-screen">
+    <div className="flex flex-col min-h-screen w-full bg-gradient-to-b from-background to-background/95">
       <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-        <div className="container flex h-14 items-center">
-          <div className="mr-4 hidden md:flex">
-            <a href="/" className="mr-6 flex items-center space-x-2">
-              <ShieldCheck className="h-6 w-6 text-primary" />
-              <span className="hidden font-bold sm:inline-block">
+        <div className="w-full px-4 sm:px-6 lg:px-8">
+          <div className="flex h-16 items-center justify-between max-w-7xl mx-auto">
+            <a href="/" className="flex items-center space-x-2 group">
+              <div className="p-2 rounded-lg bg-primary/10 group-hover:bg-primary/20 transition-colors">
+                <ShieldCheck className="h-6 w-6 text-primary" />
+              </div>
+              <span className="hidden sm:inline-block font-bold text-xl text-foreground">
                 Hashify
               </span>
             </a>
-          </div>
-          <div className="flex flex-1 items-center justify-between space-x-2 md:justify-end">
-            <ThemeSwitcher />
+            <nav className="flex items-center gap-4">
+              <a 
+                href="https://github.com/Centre-for-Information-Technology-India/Hashify" 
+                target="_blank" 
+                rel="noopener noreferrer"
+                className="text-sm text-muted-foreground hover:text-foreground transition-colors hidden sm:block"
+              >
+                GitHub
+              </a>
+              <ThemeSwitcher />
+            </nav>
           </div>
         </div>
       </header>
 
-      <main className="flex-1">
-        <div className="container py-8">
-          <div className="mx-auto max-w-4xl">
-            <div className="text-center mb-12">
-              <h1 className="text-4xl font-headline tracking-tighter font-bold lg:text-5xl">
+      <main className="flex-1 w-full">
+        <div className="w-full px-4 sm:px-6 lg:px-8 py-8 sm:py-12 lg:py-16">
+          <div className="mx-auto max-w-5xl w-full">
+            {/* Hero Section */}
+            <div className="text-center mb-12 sm:mb-16 w-full">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 mb-4">
+                <ShieldCheck className="h-4 w-4 text-primary" />
+                <span className="text-sm font-medium text-primary">Secure & Fast Hash Generation</span>
+              </div>
+              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-headline tracking-tighter font-bold mb-4 bg-gradient-to-r from-primary to-primary/60 bg-clip-text text-transparent">
                 Hashify
               </h1>
-              <p className="text-muted-foreground mt-2">
-                A versatile cryptographic hash toolkit.
+              <p className="text-lg sm:text-xl text-muted-foreground mb-6 max-w-2xl mx-auto">
+                A versatile, open-source cryptographic hash toolkit for developers and security professionals.
               </p>
+              <div className="flex flex-col sm:flex-row gap-3 justify-center">
+                <Button asChild className="gap-2">
+                  <a href="#features">Get Started</a>
+                </Button>
+                <Button 
+                  asChild 
+                  variant="outline"
+                  className="gap-2"
+                >
+                  <a href="https://github.com/Centre-for-Information-Technology-India/Hashify" target="_blank">
+                    <GitCompareArrows className="h-4 w-4" />
+                    View on GitHub
+                  </a>
+                </Button>
+              </div>
             </div>
             
+            {/* Features Grid */}
+            <div id="features" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mb-12 w-full">
+              <div className="p-4 rounded-lg bg-secondary/50 border border-border hover:border-primary/50 transition-colors">
+                <ShieldCheck className="h-6 w-6 text-primary mb-2" />
+                <h3 className="font-semibold text-sm text-foreground">Hash Generator</h3>
+              </div>
+              <div className="p-4 rounded-lg bg-secondary/50 border border-border hover:border-primary/50 transition-colors">
+                <GitCompareArrows className="h-6 w-6 text-primary mb-2" />
+                <h3 className="font-semibold text-sm text-foreground">Compare Hashes</h3>
+              </div>
+              <div className="p-4 rounded-lg bg-secondary/50 border border-border hover:border-primary/50 transition-colors">
+                <Upload className="h-6 w-6 text-primary mb-2" />
+                <h3 className="font-semibold text-sm text-foreground">Batch Processing</h3>
+              </div>
+              <div className="p-4 rounded-lg bg-secondary/50 border border-border hover:border-primary/50 transition-colors">
+                <History className="h-6 w-6 text-primary mb-2" />
+                <h3 className="font-semibold text-sm text-foreground">History Tracking</h3>
+              </div>
+              <div className="p-4 rounded-lg bg-secondary/50 border border-border hover:border-primary/50 transition-colors">
+                <Paintbrush className="h-6 w-6 text-primary mb-2" />
+                <h3 className="font-semibold text-sm text-foreground">Visualization</h3>
+              </div>
+            </div>
+
             <Tabs defaultValue="generator" className="w-full">
-              <TabsList className="grid w-full grid-cols-5">
-                <TabsTrigger value="generator" className="flex-1"><ShieldCheck className="mr-2" />Generator</TabsTrigger>
-                <TabsTrigger value="comparison" className="flex-1"><GitCompareArrows className="mr-2" />Compare</TabsTrigger>
-                <TabsTrigger value="batch" className="flex-1"><Upload className="mr-2" />Batch</TabsTrigger>
-                <TabsTrigger value="history" className="flex-1"><History className="mr-2" />History</TabsTrigger>
-                <TabsTrigger value="visualizer" className="flex-1"><Paintbrush className="mr-2" />Visualize</TabsTrigger>
+              <TabsList className="grid w-full grid-cols-2 sm:grid-cols-5 gap-2">
+                <TabsTrigger value="generator" className="gap-2 text-xs sm:text-sm"><ShieldCheck className="h-4 w-4" /><span className="hidden sm:inline">Generator</span></TabsTrigger>
+                <TabsTrigger value="comparison" className="gap-2 text-xs sm:text-sm"><GitCompareArrows className="h-4 w-4" /><span className="hidden sm:inline">Compare</span></TabsTrigger>
+                <TabsTrigger value="batch" className="gap-2 text-xs sm:text-sm"><Upload className="h-4 w-4" /><span className="hidden sm:inline">Batch</span></TabsTrigger>
+                <TabsTrigger value="history" className="gap-2 text-xs sm:text-sm"><History className="h-4 w-4" /><span className="hidden sm:inline">History</span></TabsTrigger>
+                <TabsTrigger value="visualizer" className="gap-2 text-xs sm:text-sm"><Paintbrush className="h-4 w-4" /><span className="hidden sm:inline">Visualize</span></TabsTrigger>
               </TabsList>
-              <TabsContent value="generator" className="pt-6">
-                <HashGeneratorTool />
-              </TabsContent>
-              <TabsContent value="comparison" className="pt-6">
-                <HashComparisonTool />
-              </TabsContent>
-              <TabsContent value="batch" className="pt-6">
-                <BatchHashingTool />
-              </TabsContent>
-              <TabsContent value="history" className="pt-6">
-                <HashHistoryTool />
-              </TabsContent>
-              <TabsContent value="visualizer" className="pt-6">
-                <HashVisualizerTool />
-              </TabsContent>
+              <div className="mt-6 rounded-lg border border-border bg-card p-6 w-full">
+                <TabsContent value="generator" className="mt-0">
+                  <HashGeneratorTool />
+                </TabsContent>
+                <TabsContent value="comparison" className="mt-0">
+                  <HashComparisonTool />
+                </TabsContent>
+                <TabsContent value="batch" className="mt-0">
+                  <BatchHashingTool />
+                </TabsContent>
+                <TabsContent value="history" className="mt-0">
+                  <HashHistoryTool />
+                </TabsContent>
+                <TabsContent value="visualizer" className="mt-0">
+                  <HashVisualizerTool />
+                </TabsContent>
+              </div>
             </Tabs>
           </div>
         </div>
       </main>
 
-      <footer className="py-6 md:px-8 md:py-0 border-t">
-        <div className="container flex flex-col items-center justify-between gap-4 md:h-24 md:flex-row">
-           <p className="text-xs text-center text-muted-foreground md:text-left">
-            &copy; 2025 - Powered by <a href="https://cit.org.in" target="_blank" rel="noopener noreferrer" className="font-medium underline underline-offset-4">CIT India</a>
-          </p>
+      <footer className="mt-16 py-8 md:py-12 border-t border-border/50 bg-secondary/30 w-full">
+        <div className="w-full px-4 sm:px-6 lg:px-8">
+          <div className="max-w-7xl mx-auto">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
+              <div>
+                <div className="flex items-center gap-2 mb-4">
+                  <ShieldCheck className="h-5 w-5 text-primary" />
+                  <span className="font-semibold text-foreground">Hashify</span>
+                </div>
+                <p className="text-sm text-muted-foreground">
+                  A free, open-source cryptographic hash toolkit for developers.
+                </p>
+              </div>
+              <div>
+                <h4 className="font-semibold text-sm mb-4 text-foreground">Quick Links</h4>
+                <ul className="space-y-2 text-sm text-muted-foreground">
+                  <li><a href="https://github.com/Centre-for-Information-Technology-India/Hashify" target="_blank" rel="noopener noreferrer" className="hover:text-primary transition-colors">GitHub Repository</a></li>
+                  <li><a href="https://github.com/Centre-for-Information-Technology-India/Hashify/issues" target="_blank" rel="noopener noreferrer" className="hover:text-primary transition-colors">Report Issues</a></li>
+                  <li><a href="https://github.com/Centre-for-Information-Technology-India/Hashify/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer" className="hover:text-primary transition-colors">Contribute</a></li>
+                </ul>
+              </div>
+              <div>
+                <h4 className="font-semibold text-sm mb-4 text-foreground">Organization</h4>
+                <p className="text-sm text-muted-foreground">
+                  <a href="https://cit.org.in" target="_blank" rel="noopener noreferrer" className="hover:text-primary transition-colors font-medium">
+                    Centre for Information Technology (India)
+                  </a>
+                </p>
+                <p className="text-xs text-muted-foreground mt-2">Building tools for a secure digital future</p>
+              </div>
+            </div>
+            
+            <div className="border-t border-border pt-6 flex flex-col sm:flex-row justify-between items-center gap-4">
+              <p className="text-xs text-muted-foreground">
+                © {new Date().getFullYear()} Hashify. Released under the <a href="https://github.com/Centre-for-Information-Technology-India/Hashify/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" className="hover:text-primary transition-colors font-medium">MIT License</a>
+              </p>
+              <div className="flex gap-4 text-xs text-muted-foreground">
+                <a href="https://github.com/Centre-for-Information-Technology-India/Hashify/blob/main/CODE_OF_CONDUCT.md" target="_blank" rel="noopener noreferrer" className="hover:text-primary transition-colors">Code of Conduct</a>
+                <a href="https://github.com/Centre-for-Information-Technology-India/Hashify/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer" className="hover:text-primary transition-colors">Security</a>
+                <a href="https://github.com/Centre-for-Information-Technology-India/Hashify/blob/main/PRIVACY.md" target="_blank" rel="noopener noreferrer" className="hover:text-primary transition-colors">Privacy</a>
+              </div>
+            </div>
+          </div>
         </div>
       </footer>
     </div>

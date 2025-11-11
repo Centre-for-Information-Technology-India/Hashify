@@ -5,10 +5,10 @@ import { ThemeProvider } from "@/components/theme-provider";
 
 const siteConfig = {
   name: "Hashify",
-  url: "https://Hashify.cit.org.in",
+  url: "https://hashify.cit.org.in",
   description:
     "Generate, compare, and batch-process cryptographic hashes like MD5, SHA-256, and SHA-512. Secure your data with our free online tool, featuring salt & pepper options and file hashing.",
-  ogImage: "https://Hashify.cit.org.in/og-image.png",
+  ogImage: "https://hashify.cit.org.in/og-image.png",
   keywords: [
     "hash generator",
     "md5 generator",
@@ -22,6 +22,10 @@ const siteConfig = {
     "hash comparison",
     "hash visualizer",
     "hash history",
+    "online hash generator",
+    "MD5 tool",
+    "SHA256 checker",
+    "secure hash",
   ],
 };
 
